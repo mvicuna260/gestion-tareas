@@ -1,33 +1,163 @@
-### Prueba 1: Creación de información (POST)
-POST http://localhost:3000/api/tareas
+# Peticiones de ejemplo para la extensión REST Client de VS Code (autor: Huachao Mao).
+# Uso: levanta el servidor con "npm start", abre este archivo y haz clic en "Send Request"
+# sobre cada bloque, en orden. El login guarda el token solo: no hay que copiarlo a mano.
+# Los datos del admin se leen del archivo .env con $dotenv; nunca se escriben aquí.
+
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+@tokenAdmin = {{loginAdmin.response.body.token}}
+@tareaId = {{crearTarea.response.body.tarea.id}}
+@subtareaId = {{guardarSubtareas.response.body.subtareas[0].id}}
+@usuarioId = {{login.response.body.usuario.id}}
+
+### 1. Estado del servidor (público)
+GET {{baseUrl}}/health
+
+### 2. Registro de un usuario (siempre queda con rol "usuario", aunque se envíe "rol")
+POST {{baseUrl}}/auth/registro
 Content-Type: application/json
 
 {
-    "titulo": "Tarea de prueba 1",
-    "descripcion": "Descripción de la tarea 1"
+  "nombre": "Ana Pérez",
+  "email": "ana@ejemplo.cl",
+  "password": "Clave1234",
+  "rol": "admin"
 }
 
-### Prueba 2: Consulta de información (GET)
-GET http://localhost:3000/api/tareas
-
-### Prueba 3: Modificación de información (PUT)
-PUT http://localhost:3000/api/tareas/1
+### 3. Inicio de sesión: guarda el token en @token
+# @name login
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-    "titulo": "Tarea de prueba 1 (modificada)",
-    "descripcion": "Descripción modificada",
-    "estado": "completada"
+  "email": "ana@ejemplo.cl",
+  "password": "Clave1234"
 }
 
-### Prueba 4: Eliminación de información (DELETE)
-DELETE http://localhost:3000/api/tareas/1
+### 4. Perfil del usuario de la sesión
+GET {{baseUrl}}/auth/perfil
+Authorization: Bearer {{token}}
 
-### Prueba 5: Ingreso de datos inválidos (SEGURIDAD)
-POST http://localhost:3000/api/tareas
+### 5. Crear una tarea: guarda su id en @tareaId
+# @name crearTarea
+POST {{baseUrl}}/tareas
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "titulo": "   ",
-    "descripcion": "Intento de inyección de datos vacíos"
+  "titulo": "Organizar la mudanza",
+  "descripcion": "Cambio de departamento a fin de mes",
+  "prioridad": "alta",
+  "fechaLimite": "2026-12-31"
 }
+
+### 6. Listar mis tareas (filtros opcionales: estado y prioridad)
+GET {{baseUrl}}/tareas?estado=pendiente&prioridad=alta
+Authorization: Bearer {{token}}
+
+### 7. Obtener una tarea con sus subtareas
+GET {{baseUrl}}/tareas/{{tareaId}}
+Authorization: Bearer {{token}}
+
+### 8. Actualizar una tarea (solo cambian los campos enviados)
+PUT {{baseUrl}}/tareas/{{tareaId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "estado": "en_progreso"
+}
+
+### 9. Desglosar la tarea con IA: devuelve sugerencias y no guarda nada
+# Usa la API key gratuita de .env (AI_API_KEY) y cuenta para el límite diario de la capa gratuita.
+# Si la key está vacía responde 503 con un mensaje genérico.
+POST {{baseUrl}}/tareas/{{tareaId}}/ia/desglosar
+Authorization: Bearer {{token}}
+
+### 10. Guardar las subtareas confirmadas: guarda el id de la primera en @subtareaId
+# @name guardarSubtareas
+POST {{baseUrl}}/tareas/{{tareaId}}/subtareas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "subtareas": [
+    { "titulo": "Conseguir cajas de cartón", "generadaPorIA": true },
+    { "titulo": "Contratar el camión de mudanza", "generadaPorIA": true },
+    { "titulo": "Avisar el cambio de dirección", "generadaPorIA": false }
+  ]
+}
+
+### 11. Marcar una subtarea como completada
+PATCH {{baseUrl}}/subtareas/{{subtareaId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "completada": true
+}
+
+### 12. Eliminar una subtarea
+DELETE {{baseUrl}}/subtareas/{{subtareaId}}
+Authorization: Bearer {{token}}
+
+### 13. Un usuario común en una ruta de admin: 403 "No tienes permisos para realizar esta acción"
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{token}}
+
+### 14. Inicio de sesión del admin (creado con "npm run seed"): guarda el token en @tokenAdmin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{$dotenv ADMIN_EMAIL}}",
+  "password": "{{$dotenv ADMIN_PASSWORD}}"
+}
+
+### 15. Listar usuarios (solo admin)
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{tokenAdmin}}
+
+### 16. Cambiar el rol de un usuario (solo admin)
+PATCH {{baseUrl}}/usuarios/{{usuarioId}}/rol
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "rol": "admin"
+}
+
+### 17. Eliminar la tarea (también borra sus subtareas)
+DELETE {{baseUrl}}/tareas/{{tareaId}}
+Authorization: Bearer {{token}}
+
+# ---------- Errores esperados ----------
+
+### 18. Sin token: 401 "Token no proporcionado"
+GET {{baseUrl}}/tareas
+
+### 19. Título vacío: 400 con detalles [{ campo: "titulo", mensaje: "El título es obligatorio" }]
+POST {{baseUrl}}/tareas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "   "
+}
+
+### 20. Filtro fuera de la lista blanca: 400
+GET {{baseUrl}}/tareas?estado=borrada
+Authorization: Bearer {{token}}
+
+### 21. Contraseña incorrecta: 401 "Credenciales inválidas" (5 fallos cada 15 minutos dan 429)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ana@ejemplo.cl",
+  "password": "ClaveIncorrecta1"
+}
+
+### 22. Ruta inexistente: 404 "Ruta no encontrada"
+GET {{baseUrl}}/no-existe

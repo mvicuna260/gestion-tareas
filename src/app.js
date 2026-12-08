@@ -4,6 +4,8 @@ const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
+const swaggerUi = require('swagger-ui-express');
+const especificacionAPI = require('./config/swagger');
 const rutas = require('./routes');
 const { globalLimiter } = require('./middlewares/rateLimit.middleware');
 const { rutaNoEncontrada, manejarErrores } = require('./middlewares/error.middleware');
@@ -32,6 +34,14 @@ app.use(express.json({ limit: '10kb' }));
 
 // Vista: la interfaz web (public/index.html, styles.css y app.js) como archivos estáticos
 app.use(express.static(path.join(__dirname, '..', 'public')));
+
+// Documentación interactiva (Swagger UI). Va antes del límite global para que abrir
+// la documentación no gaste el cupo de solicitudes a la API.
+app.use(
+  '/api/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(especificacionAPI, { customSiteTitle: 'Documentación · API de Gestión de Tareas' })
+);
 
 // Todas las rutas de la API cuelgan de /api, con el límite global de solicitudes
 app.use('/api', globalLimiter, rutas);

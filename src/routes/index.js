@@ -7,7 +7,19 @@ const usuariosRoutes = require('./usuarios.routes');
 
 const router = express.Router();
 
-// GET /api/health: permite comprobar que el servidor está arriba
+/**
+ * @openapi
+ * /health:
+ *   get:
+ *     tags: [Salud]
+ *     summary: Comprueba que el servidor está arriba
+ *     responses:
+ *       200:
+ *         description: El servidor responde
+ *         content:
+ *           application/json:
+ *             example: { estado: ok }
+ */
 router.get('/health', (req, res) => {
   res.json({ estado: 'ok' });
 });
