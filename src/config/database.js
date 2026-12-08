@@ -1,36 +1,25 @@
-// Conexión a la base de datos SQLite.
-// La ruta del archivo viene del .env (DB_STORAGE); la carpeta la crea server.js.
-const sqlite3 = require('sqlite3');
+// Instancia de Sequelize (el ORM) conectada a SQLite.
+// Sequelize traduce los métodos de los modelos (findAll, create, update...) a SQL con parámetros,
+// así que en el proyecto no se escribe SQL a mano.
+const fs = require('fs');
+const path = require('path');
+const { Sequelize } = require('sequelize');
 
-const rutaBD = process.env.DB_STORAGE || './data/tareas.sqlite';
+// En las pruebas se usa una base de datos en memoria: es rápida y se borra al terminar
+const esPrueba = process.env.NODE_ENV === 'test';
+const rutaBD = esPrueba ? ':memory:' : process.env.DB_STORAGE || './data/tareas.sqlite';
 
-// La conexión se abre en conectarBD(), no al importar el archivo:
-// así server.js decide cuándo conectarse y puede esperar a que termine.
-let db = null;
+const sequelize = new Sequelize({
+  dialect: 'sqlite',
+  storage: rutaBD,
+  logging: false, // no muestra cada consulta SQL en la consola
+});
 
-// Abre la base de datos y crea la tabla "tareas" si no existe.
-// Devuelve una promesa para que server.js levante el servidor solo cuando la BD esté lista.
-function conectarBD() {
-  return new Promise((resolve, reject) => {
-    db = new sqlite3.Database(rutaBD, (errorConexion) => {
-      if (errorConexion) return reject(errorConexion);
-
-      db.run(
-        `CREATE TABLE IF NOT EXISTS tareas (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          titulo TEXT NOT NULL,
-          descripcion TEXT,
-          estado TEXT DEFAULT 'pendiente'
-        )`,
-        (errorTabla) => (errorTabla ? reject(errorTabla) : resolve())
-      );
-    });
-  });
+// La carpeta de la base de datos (data/) no se versiona: se crea si falta
+function crearCarpetaBD() {
+  if (rutaBD !== ':memory:') {
+    fs.mkdirSync(path.dirname(rutaBD), { recursive: true });
+  }
 }
 
-// Entrega la conexión abierta por conectarBD() a los controladores
-function obtenerBD() {
-  return db;
-}
-
-module.exports = { rutaBD, conectarBD, obtenerBD };
+module.exports = { sequelize, rutaBD, crearCarpetaBD };

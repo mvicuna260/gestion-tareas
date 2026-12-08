@@ -1,19 +1,17 @@
-// Punto de entrada: carga el .env, conecta la base de datos y levanta el servidor.
+// Punto de entrada: carga el .env, prepara la base de datos y levanta el servidor.
 // dotenv va primero porque los demás archivos leen process.env al cargarse.
 require('dotenv').config({ quiet: true });
 
-const fs = require('fs');
-const path = require('path');
 const app = require('./app');
-const { rutaBD, conectarBD } = require('./config/database');
+const { sequelize, rutaBD, crearCarpetaBD } = require('./config/database');
+require('./models'); // registra los modelos y sus asociaciones antes de sincronizar
 
 const PORT = process.env.PORT || 3000;
 
 async function iniciar() {
-  // La carpeta de la base de datos (data/) no se versiona: se crea si falta
-  fs.mkdirSync(path.dirname(rutaBD), { recursive: true });
-
-  await conectarBD();
+  crearCarpetaBD();
+  await sequelize.authenticate(); // comprueba que se puede abrir la base de datos
+  await sequelize.sync(); // crea las tablas que falten a partir de los modelos
   console.log(`✅ Base de datos lista en ${rutaBD}`);
 
   // En Express 5, si el puerto está ocupado el error llega a este callback
