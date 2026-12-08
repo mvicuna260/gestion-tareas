@@ -43,28 +43,28 @@ Abre una terminal en la carpeta raíz del proyecto y ejecuta:
 npm install
 
 Paso 2 — Configurar las variables de entorno
-Crea un archivo llamado .env en la raíz del proyecto (si no viene incluido en el ZIP) con este contenido:
+Copia el archivo .env.example y nómbralo .env (queda en la raíz del proyecto). Contiene:
 
 env
 PORT=3000
-DB_FILE=./tareas.db
+NODE_ENV=development
+DB_STORAGE=./data/tareas.sqlite
 
 PORT: puerto donde correrá el servidor.
-DB_FILE: nombre del archivo de la base de datos.
+DB_STORAGE: ruta del archivo de la base de datos.
 
 Paso 3 — Configurar la base de datos
- No necesitas hacer nada manualmente. Al iniciar la aplicación por primera vez, se creará automáticamente el archivo tareas.db y la tabla tareas. Si ya existe, simplemente se conectará.
+ No necesitas hacer nada manualmente. Al iniciar la aplicación por primera vez, se crearán automáticamente la carpeta data/, el archivo tareas.sqlite y la tabla tareas. Si ya existen, simplemente se conectará.
 
 Paso 4 — Ejecutar la aplicación
 En la terminal, ejecuta:
 
 bash
-node index.js
+npm start
 Si todo está correcto, verás este mensaje:
 
 text
-✅ Conectado a la base de datos SQLite.
-✅ Tabla "tareas" lista.
+✅ Base de datos lista en ./data/tareas.sqlite
 🚀 Servidor corriendo en http://localhost:3000
 
 🧪 Cómo Probar la Aplicación
