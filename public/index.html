@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Tareas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Todo el JavaScript va en un archivo externo: la CSP no permite scripts inline -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="contenedor encabezado-contenido">
+      <h1>Gestión de Tareas</h1>
+      <div id="sesion" class="sesion" hidden>
+        <span id="usuario-actual" class="usuario-actual"></span>
+        <button id="boton-salir" type="button" class="boton boton-secundario">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <!-- Mensajes de la API (errores 400, 401, 403, 429, 503 y confirmaciones) -->
+    <div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
+
+    <!-- Acceso: inicio de sesión y registro -->
+    <section id="seccion-acceso" class="acceso">
+      <form id="form-login" class="tarjeta">
+        <h2>Iniciar sesión</h2>
+        <label for="login-email">Email</label>
+        <input id="login-email" name="email" type="email" maxlength="120" autocomplete="email" required>
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="boton">Entrar</button>
+      </form>
+
+      <form id="form-registro" class="tarjeta">
+        <h2>Crear cuenta</h2>
+        <label for="registro-nombre">Nombre</label>
+        <input id="registro-nombre" name="nombre" type="text" maxlength="60" autocomplete="name" required>
+        <label for="registro-email">Email</label>
+        <input id="registro-email" name="email" type="email" maxlength="120" autocomplete="email" required>
+        <label for="registro-password">Contraseña</label>
+        <input id="registro-password" name="password" type="password" minlength="8" maxlength="72"
+          autocomplete="new-password" aria-describedby="ayuda-password" required>
+        <p id="ayuda-password" class="ayuda">Mínimo 8 caracteres, con al menos una letra y un número.</p>
+        <button type="submit" class="boton">Registrarme</button>
+      </form>
+    </section>
+
+    <!-- Panel de tareas (solo con sesión iniciada) -->
+    <section id="seccion-tareas" hidden>
+      <form id="form-tarea" class="tarjeta">
+        <h2>Nueva tarea</h2>
+        <label for="tarea-titulo">Título</label>
+        <input id="tarea-titulo" name="titulo" type="text" maxlength="100" required>
+        <label for="tarea-descripcion">Descripción (opcional)</label>
+        <textarea id="tarea-descripcion" name="descripcion" maxlength="500" rows="2"></textarea>
+        <div class="fila">
+          <div class="campo">
+            <label for="tarea-prioridad">Prioridad</label>
+            <select id="tarea-prioridad" name="prioridad">
+              <option value="baja">Baja</option>
+              <option value="media" selected>Media</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="tarea-fecha">Fecha límite (opcional)</label>
+            <input id="tarea-fecha" name="fechaLimite" type="date">
+          </div>
+        </div>
+        <button type="submit" class="boton">Crear tarea</button>
+      </form>
+
+      <div class="tarjeta">
+        <div class="cabecera-lista">
+          <h2><span id="titulo-lista">Mis tareas</span> <span id="total-tareas" class="contador"></span></h2>
+          <div class="filtros">
+            <label for="filtro-estado">Estado</label>
+            <select id="filtro-estado">
+              <option value="">Todos</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="en_progreso">En progreso</option>
+              <option value="completada">Completada</option>
+            </select>
+            <label for="filtro-prioridad">Prioridad</label>
+            <select id="filtro-prioridad">
+              <option value="">Todas</option>
+              <option value="baja">Baja</option>
+              <option value="media">Media</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+        </div>
+        <p id="sin-tareas" class="vacio" hidden>No hay tareas para mostrar.</p>
+        <ul id="lista-tareas" class="lista-tareas"></ul>
+      </div>
+    </section>
+
+    <!-- Panel de administración (solo rol admin) -->
+    <section id="seccion-admin" class="tarjeta" hidden>
+      <h2>Administración de usuarios</h2>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr><th scope="col">Nombre</th><th scope="col">Email</th><th scope="col">Rol</th></tr>
+          </thead>
+          <tbody id="tabla-usuarios"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

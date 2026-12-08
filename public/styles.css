@@ -1,0 +1,494 @@
+/* Estilos de la interfaz: CSS sin frameworks, con flexbox y grid */
+
+:root {
+  --fondo: #f3f4f6;
+  --tarjeta: #ffffff;
+  --texto: #1f2933;
+  --texto-suave: #5f6b7a;
+  --borde: #dde1e6;
+  --primario: #2f5bea;
+  --primario-oscuro: #2347c5;
+  --peligro: #c62828;
+  --exito: #2e7d32;
+  --ia: #6b46c1;
+  --radio: 10px;
+}
+
+/* El atributo hidden siempre oculta, aunque otra regla le dé display */
+[hidden] {
+  display: none !important;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+h1, h2, h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin-bottom: 12px;
+}
+
+.contenedor {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+main.contenedor {
+  padding-top: 20px;
+  padding-bottom: 40px;
+}
+
+/* ---------- Encabezado ---------- */
+
+.encabezado {
+  background: var(--tarjeta);
+  border-bottom: 1px solid var(--borde);
+}
+
+.encabezado-contenido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+}
+
+.encabezado h1 {
+  font-size: 1.3rem;
+  color: var(--primario);
+}
+
+.sesion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.usuario-actual {
+  color: var(--texto-suave);
+}
+
+/* ---------- Tarjetas y formularios ---------- */
+
+.tarjeta {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.acceso {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+form.tarjeta {
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 8px 0 4px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+textarea,
+select {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--texto);
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid var(--primario);
+  outline-offset: 1px;
+}
+
+.ayuda {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.fila {
+  display: flex;
+  gap: 16px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* ---------- Botones ---------- */
+
+.boton {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  border: 1px solid var(--primario);
+  border-radius: 6px;
+  background: var(--primario);
+  color: #fff;
+  cursor: pointer;
+}
+
+form.tarjeta > .boton {
+  margin-top: 16px;
+  align-self: flex-start;
+}
+
+.boton:hover {
+  background: var(--primario-oscuro);
+}
+
+.boton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.boton-secundario {
+  background: #fff;
+  color: var(--texto);
+  border-color: var(--borde);
+}
+
+.boton-secundario:hover {
+  background: var(--fondo);
+}
+
+.boton-peligro {
+  background: #fff;
+  color: var(--peligro);
+  border-color: var(--peligro);
+}
+
+.boton-peligro:hover,
+.boton-peligro.confirmando {
+  background: var(--peligro);
+  color: #fff;
+}
+
+.boton-ia {
+  background: var(--ia);
+  border-color: var(--ia);
+}
+
+.boton-ia:hover {
+  background: #553599;
+}
+
+.boton-icono {
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 2px 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.boton-icono:hover {
+  background: #fdecea;
+  color: var(--peligro);
+}
+
+/* ---------- Mensajes ---------- */
+
+.mensaje {
+  padding: 12px 16px;
+  border-radius: var(--radio);
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.mensaje-error {
+  background: #fdecea;
+  color: #8e1c1c;
+  border: 1px solid #f5c2c0;
+}
+
+.mensaje-exito {
+  background: #e8f5e9;
+  color: #1b5e20;
+  border: 1px solid #b9dfbb;
+}
+
+/* ---------- Lista de tareas ---------- */
+
+.cabecera-lista {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.cabecera-lista h2 {
+  margin: 0;
+}
+
+.contador {
+  color: var(--texto-suave);
+  font-weight: 400;
+}
+
+.filtros {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filtros label {
+  margin: 0;
+}
+
+.vacio {
+  color: var(--texto-suave);
+  text-align: center;
+  padding: 20px 0;
+}
+
+.lista-tareas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tarea {
+  border: 1px solid var(--borde);
+  border-left: 4px solid #9aa5b1;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+
+.tarea.estado-en_progreso {
+  border-left-color: var(--primario);
+}
+
+.tarea.estado-completada {
+  border-left-color: var(--exito);
+}
+
+.tarea.estado-completada .tarea-titulo {
+  text-decoration: line-through;
+  color: var(--texto-suave);
+}
+
+.tarea-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tarea-titulo {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.tarea-descripcion {
+  margin: 6px 0 0;
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #eef0f3;
+  color: var(--texto-suave);
+}
+
+.etiqueta-estado-en_progreso { background: #e3ebff; color: var(--primario-oscuro); }
+.etiqueta-estado-completada { background: #e8f5e9; color: var(--exito); }
+.etiqueta-prioridad-alta { background: #fdecea; color: var(--peligro); }
+.etiqueta-prioridad-media { background: #fff4e0; color: #9a5b00; }
+.etiqueta-propietario { background: #f0f4f8; color: var(--texto); }
+.etiqueta-ia { background: #efe9fb; color: var(--ia); }
+
+.tarea-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Subtareas ---------- */
+
+.subtareas {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.subtarea {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.subtarea label {
+  margin: 0;
+  font-weight: 400;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.subtarea.completada label {
+  text-decoration: line-through;
+  color: var(--texto-suave);
+}
+
+.form-subtarea {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.form-subtarea input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Sugerencias de la IA ---------- */
+
+.panel-ia {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px dashed var(--ia);
+  border-radius: 8px;
+  background: #faf8ff;
+}
+
+.aviso-ia {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--ia);
+}
+
+.panel-ia p {
+  margin: 0 0 8px;
+}
+
+.advertencias {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  color: #9a5b00;
+  font-size: 0.9rem;
+}
+
+.sugerencias {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.sugerencia {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.campo-sugerencia {
+  flex: 1;
+  min-width: 0;
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- Administración ---------- */
+
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid var(--borde);
+  overflow-wrap: anywhere;
+}
+
+.tabla th {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- Pantallas angostas ---------- */
+
+@media (max-width: 700px) {
+  .acceso {
+    grid-template-columns: 1fr;
+  }
+
+  .fila {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .encabezado-contenido {
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+}

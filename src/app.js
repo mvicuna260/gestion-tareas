@@ -1,5 +1,6 @@
 // Configura Express: middlewares globales de seguridad, rutas y manejo de errores.
 // Exporta la app sin levantar el servidor, para que las pruebas puedan usarla directamente.
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -28,6 +29,9 @@ app.use(cors({ origin: process.env.CORS_ORIGIN || false }));
 
 // Lee el cuerpo JSON y rechaza los mayores a 10 kb (413)
 app.use(express.json({ limit: '10kb' }));
+
+// Vista: la interfaz web (public/index.html, styles.css y app.js) como archivos estáticos
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // Todas las rutas de la API cuelgan de /api, con el límite global de solicitudes
 app.use('/api', globalLimiter, rutas);
