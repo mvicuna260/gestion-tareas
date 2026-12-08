@@ -1,0 +1,33 @@
+### Prueba 1: Creación de información (POST)
+POST http://localhost:3000/api/tareas
+Content-Type: application/json
+
+{
+    "titulo": "Tarea de prueba 1",
+    "descripcion": "Descripción de la tarea 1"
+}
+
+### Prueba 2: Consulta de información (GET)
+GET http://localhost:3000/api/tareas
+
+### Prueba 3: Modificación de información (PUT)
+PUT http://localhost:3000/api/tareas/1
+Content-Type: application/json
+
+{
+    "titulo": "Tarea de prueba 1 (modificada)",
+    "descripcion": "Descripción modificada",
+    "estado": "completada"
+}
+
+### Prueba 4: Eliminación de información (DELETE)
+DELETE http://localhost:3000/api/tareas/1
+
+### Prueba 5: Ingreso de datos inválidos (SEGURIDAD)
+POST http://localhost:3000/api/tareas
+Content-Type: application/json
+
+{
+    "titulo": "   ",
+    "descripcion": "Intento de inyección de datos vacíos"
+}
