@@ -3,6 +3,7 @@
 const express = require('express');
 const ctrl = require('../controllers/subtareas.controller');
 const { actualizarSubtareaRules } = require('../validators/subtarea.validator');
+const { idRules } = require('../validators/tarea.validator');
 const validar = require('../middlewares/validar.middleware');
 const { verificarToken } = require('../middlewares/auth.middleware');
 const { cargarSubtareaPropia } = require('../middlewares/propiedad.middleware');
@@ -11,7 +12,7 @@ const router = express.Router();
 
 router.use(verificarToken);
 
-router.patch('/:id', actualizarSubtareaRules, validar, cargarSubtareaPropia, ctrl.actualizar);
-router.delete('/:id', cargarSubtareaPropia, ctrl.eliminar);
+router.patch('/:id', idRules, actualizarSubtareaRules, validar, cargarSubtareaPropia, ctrl.actualizar);
+router.delete('/:id', idRules, validar, cargarSubtareaPropia, ctrl.eliminar);
 
 module.exports = router;

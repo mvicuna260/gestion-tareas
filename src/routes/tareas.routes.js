@@ -1,9 +1,10 @@
 // Rutas de tareas: conectan cada método HTTP y ruta con su función del controlador.
 // Se montan en /api/tareas desde routes/index.js.
-// Cada ruta encadena middlewares en orden: token → permisos sobre la tarea → controlador.
+// Cada ruta encadena middlewares en orden: reglas → validar → permisos sobre la tarea → controlador.
 const express = require('express');
 const ctrl = require('../controllers/tareas.controller');
 const subtareasCtrl = require('../controllers/subtareas.controller');
+const { idRules, listarRules, crearRules, actualizarRules } = require('../validators/tarea.validator');
 const { crearSubtareasRules } = require('../validators/subtarea.validator');
 const validar = require('../middlewares/validar.middleware');
 const { verificarToken } = require('../middlewares/auth.middleware');
@@ -14,11 +15,11 @@ const router = express.Router();
 // Todas las rutas de tareas exigen haber iniciado sesión
 router.use(verificarToken);
 
-router.get('/', ctrl.listar);
-router.post('/', ctrl.crear);
-router.get('/:id', cargarTareaPropia, ctrl.obtener);
-router.put('/:id', cargarTareaPropia, ctrl.actualizar);
-router.delete('/:id', cargarTareaPropia, ctrl.eliminar);
-router.post('/:id/subtareas', crearSubtareasRules, validar, cargarTareaPropia, subtareasCtrl.crear);
+router.get('/', listarRules, validar, ctrl.listar);
+router.post('/', crearRules, validar, ctrl.crear);
+router.get('/:id', idRules, validar, cargarTareaPropia, ctrl.obtener);
+router.put('/:id', idRules, actualizarRules, validar, cargarTareaPropia, ctrl.actualizar);
+router.delete('/:id', idRules, validar, cargarTareaPropia, ctrl.eliminar);
+router.post('/:id/subtareas', idRules, crearSubtareasRules, validar, cargarTareaPropia, subtareasCtrl.crear);
 
 module.exports = router;

@@ -18,6 +18,8 @@ const sequelize = new Sequelize({
 // La carpeta de la base de datos (data/) no se versiona: se crea si falta
 function crearCarpetaBD() {
   if (rutaBD !== ':memory:') {
+    // La ruta viene del .env (configuración del servidor), nunca de una petición
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
     fs.mkdirSync(path.dirname(rutaBD), { recursive: true });
   }
 }

@@ -1,6 +1,9 @@
 // Controlador de tareas: recibe la petición, usa el modelo y arma la respuesta.
 // Todas las consultas pasan por el ORM (Sequelize), que siempre usa parámetros.
 // Son funciones async: en Express 5, si una falla, el error llega solo al middleware de errores.
+// Los datos se toman con matchedData(): solo los campos que pasaron por las reglas de validación,
+// ya limpios. Cualquier otro campo del body (usuarioId, id, rol...) se ignora.
+const { matchedData } = require('express-validator');
 const { Tarea, Subtarea, Usuario } = require('../models');
 
 // Incluye las subtareas de cada tarea (ordenadas por id) y el nombre de su dueño
@@ -8,15 +11,9 @@ const conSubtareas = { model: Subtarea, as: 'subtareas' };
 const conPropietario = { model: Usuario, as: 'propietario', attributes: ['id', 'nombre'] };
 const ordenSubtareas = [{ model: Subtarea, as: 'subtareas' }, 'id', 'ASC'];
 
-// Toma del cuerpo solo los campos que una persona puede escribir en una tarea
-function camposEditables(cuerpo = {}) {
-  const { titulo, descripcion, estado, prioridad, fechaLimite } = cuerpo;
-  return { titulo, descripcion, estado, prioridad, fechaLimite };
-}
-
 // GET /api/tareas?estado=&prioridad=
 async function listar(req, res) {
-  const { estado, prioridad } = req.query;
+  const { estado, prioridad } = matchedData(req, { locations: ['query'] });
   const filtro = {};
   if (estado) filtro.estado = estado;
   if (prioridad) filtro.prioridad = prioridad;
@@ -43,13 +40,15 @@ async function obtener(req, res) {
 // POST /api/tareas
 async function crear(req, res) {
   // El dueño es quien está autenticado, nunca un usuarioId que venga en el body
-  const tarea = await Tarea.create({ ...camposEditables(req.body), usuarioId: req.usuario.id });
+  const datos = matchedData(req, { locations: ['body'] });
+  const tarea = await Tarea.create({ ...datos, usuarioId: req.usuario.id });
   res.status(201).json({ mensaje: 'Tarea creada', tarea });
 }
 
 // PUT /api/tareas/:id
 async function actualizar(req, res) {
-  await req.tarea.update(camposEditables(req.body));
+  const cambios = matchedData(req, { locations: ['body'] }); // solo los campos que vinieron
+  await req.tarea.update(cambios);
   res.json({ mensaje: 'Tarea actualizada', tarea: req.tarea });
 }
 
