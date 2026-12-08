@@ -19,18 +19,27 @@ const opcionesBase = {
 };
 
 // Toda la API (/api): 100 solicitudes cada 15 minutos por IP
-const limiterGlobal = rateLimit({
+const globalLimiter = rateLimit({
   ...opcionesBase,
   limit: leerLimite(process.env.RATE_LIMIT_GLOBAL, 100),
   message: { error: 'Demasiadas solicitudes. Intenta de nuevo en 15 minutos.' },
 });
 
 // Login: 5 intentos fallidos cada 15 minutos por IP (los exitosos no cuentan)
-const limiterLogin = rateLimit({
+const loginLimiter = rateLimit({
   ...opcionesBase,
   limit: leerLimite(process.env.RATE_LIMIT_LOGIN, 5),
   skipSuccessfulRequests: true,
   message: { error: 'Demasiados intentos de inicio de sesión. Intenta de nuevo en 15 minutos.' },
 });
 
-module.exports = { limiterGlobal, limiterLogin };
+// IA: 10 solicitudes cada 15 minutos por usuario (cada llamada a la IA tiene un costo).
+// Va después de verificarToken, así que se cuenta por id de usuario y no por IP.
+const iaLimiter = rateLimit({
+  ...opcionesBase,
+  limit: leerLimite(process.env.RATE_LIMIT_IA, 10),
+  keyGenerator: (req) => `usuario-${req.usuario.id}`,
+  message: { error: 'Alcanzaste el límite de solicitudes al asistente de IA. Intenta de nuevo en 15 minutos.' },
+});
+
+module.exports = { globalLimiter, loginLimiter, iaLimiter };

@@ -4,7 +4,7 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const rutas = require('./routes');
-const { limiterGlobal } = require('./middlewares/rateLimit.middleware');
+const { globalLimiter } = require('./middlewares/rateLimit.middleware');
 const { rutaNoEncontrada, manejarErrores } = require('./middlewares/error.middleware');
 
 const app = express();
@@ -30,7 +30,7 @@ app.use(cors({ origin: process.env.CORS_ORIGIN || false }));
 app.use(express.json({ limit: '10kb' }));
 
 // Todas las rutas de la API cuelgan de /api, con el límite global de solicitudes
-app.use('/api', limiterGlobal, rutas);
+app.use('/api', globalLimiter, rutas);
 
 // Estos dos van al final: primero la ruta inexistente y después el manejador de errores
 app.use(rutaNoEncontrada);
