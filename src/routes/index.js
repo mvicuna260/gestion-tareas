@@ -2,6 +2,8 @@
 const express = require('express');
 const authRoutes = require('./auth.routes');
 const tareasRoutes = require('./tareas.routes');
+const subtareasRoutes = require('./subtareas.routes');
+const usuariosRoutes = require('./usuarios.routes');
 
 const router = express.Router();
 
@@ -12,5 +14,7 @@ router.get('/health', (req, res) => {
 
 router.use('/auth', authRoutes);
 router.use('/tareas', tareasRoutes);
+router.use('/subtareas', subtareasRoutes);
+router.use('/usuarios', usuariosRoutes);
 
 module.exports = router;

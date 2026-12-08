@@ -1,10 +1,11 @@
 // Controlador de tareas: recibe la petición, usa el modelo y arma la respuesta.
 // Todas las consultas pasan por el ORM (Sequelize), que siempre usa parámetros.
 // Son funciones async: en Express 5, si una falla, el error llega solo al middleware de errores.
-const { Tarea, Subtarea } = require('../models');
+const { Tarea, Subtarea, Usuario } = require('../models');
 
-// Incluye las subtareas de cada tarea, ordenadas por id
+// Incluye las subtareas de cada tarea (ordenadas por id) y el nombre de su dueño
 const conSubtareas = { model: Subtarea, as: 'subtareas' };
+const conPropietario = { model: Usuario, as: 'propietario', attributes: ['id', 'nombre'] };
 const ordenSubtareas = [{ model: Subtarea, as: 'subtareas' }, 'id', 'ASC'];
 
 // Toma del cuerpo solo los campos que una persona puede escribir en una tarea
@@ -16,26 +17,26 @@ function camposEditables(cuerpo = {}) {
 // GET /api/tareas?estado=&prioridad=
 async function listar(req, res) {
   const { estado, prioridad } = req.query;
-  const filtro = { usuarioId: req.usuario.id }; // cada usuario ve solo sus tareas
+  const filtro = {};
   if (estado) filtro.estado = estado;
   if (prioridad) filtro.prioridad = prioridad;
+  // Un usuario ve solo sus tareas; el admin ve las de todos
+  if (req.usuario.rol !== 'admin') filtro.usuarioId = req.usuario.id;
 
   const tareas = await Tarea.findAll({
     where: filtro,
-    include: [conSubtareas],
+    include: [conSubtareas, conPropietario],
     order: [['id', 'DESC'], ordenSubtareas],
   });
   res.json({ total: tareas.length, tareas });
 }
 
-// GET /api/tareas/:id
+// GET /api/tareas/:id (cargarTareaPropia ya revisó que exista y que se pueda ver)
 async function obtener(req, res) {
-  const tarea = await Tarea.findOne({
-    where: { id: req.params.id, usuarioId: req.usuario.id },
-    include: [conSubtareas],
+  const tarea = await Tarea.findByPk(req.tarea.id, {
+    include: [conSubtareas, conPropietario],
     order: [ordenSubtareas],
   });
-  if (!tarea) return res.status(404).json({ error: 'Tarea no encontrada' });
   res.json({ tarea });
 }
 
@@ -48,17 +49,13 @@ async function crear(req, res) {
 
 // PUT /api/tareas/:id
 async function actualizar(req, res) {
-  const tarea = await Tarea.findOne({ where: { id: req.params.id, usuarioId: req.usuario.id } });
-  if (!tarea) return res.status(404).json({ error: 'Tarea no encontrada' });
-  await tarea.update(camposEditables(req.body));
-  res.json({ mensaje: 'Tarea actualizada', tarea });
+  await req.tarea.update(camposEditables(req.body));
+  res.json({ mensaje: 'Tarea actualizada', tarea: req.tarea });
 }
 
 // DELETE /api/tareas/:id (sus subtareas se borran en cascada)
 async function eliminar(req, res) {
-  const tarea = await Tarea.findOne({ where: { id: req.params.id, usuarioId: req.usuario.id } });
-  if (!tarea) return res.status(404).json({ error: 'Tarea no encontrada' });
-  await tarea.destroy();
+  await req.tarea.destroy();
   res.json({ mensaje: 'Tarea eliminada' });
 }
 
