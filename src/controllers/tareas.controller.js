@@ -16,7 +16,7 @@ function camposEditables(cuerpo = {}) {
 // GET /api/tareas?estado=&prioridad=
 async function listar(req, res) {
   const { estado, prioridad } = req.query;
-  const filtro = {};
+  const filtro = { usuarioId: req.usuario.id }; // cada usuario ve solo sus tareas
   if (estado) filtro.estado = estado;
   if (prioridad) filtro.prioridad = prioridad;
 
@@ -30,7 +30,8 @@ async function listar(req, res) {
 
 // GET /api/tareas/:id
 async function obtener(req, res) {
-  const tarea = await Tarea.findByPk(req.params.id, {
+  const tarea = await Tarea.findOne({
+    where: { id: req.params.id, usuarioId: req.usuario.id },
     include: [conSubtareas],
     order: [ordenSubtareas],
   });
@@ -40,13 +41,14 @@ async function obtener(req, res) {
 
 // POST /api/tareas
 async function crear(req, res) {
-  const tarea = await Tarea.create(camposEditables(req.body));
+  // El dueño es quien está autenticado, nunca un usuarioId que venga en el body
+  const tarea = await Tarea.create({ ...camposEditables(req.body), usuarioId: req.usuario.id });
   res.status(201).json({ mensaje: 'Tarea creada', tarea });
 }
 
 // PUT /api/tareas/:id
 async function actualizar(req, res) {
-  const tarea = await Tarea.findByPk(req.params.id);
+  const tarea = await Tarea.findOne({ where: { id: req.params.id, usuarioId: req.usuario.id } });
   if (!tarea) return res.status(404).json({ error: 'Tarea no encontrada' });
   await tarea.update(camposEditables(req.body));
   res.json({ mensaje: 'Tarea actualizada', tarea });
@@ -54,7 +56,7 @@ async function actualizar(req, res) {
 
 // DELETE /api/tareas/:id (sus subtareas se borran en cascada)
 async function eliminar(req, res) {
-  const tarea = await Tarea.findByPk(req.params.id);
+  const tarea = await Tarea.findOne({ where: { id: req.params.id, usuarioId: req.usuario.id } });
   if (!tarea) return res.status(404).json({ error: 'Tarea no encontrada' });
   await tarea.destroy();
   res.json({ mensaje: 'Tarea eliminada' });

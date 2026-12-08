@@ -46,7 +46,7 @@ const Tarea = sequelize.define(
     // Dueño de la tarea (la relación con Usuario se define en models/index.js)
     usuarioId: {
       type: DataTypes.INTEGER,
-      allowNull: true,
+      allowNull: false,
     },
   },
   { tableName: 'tareas' }

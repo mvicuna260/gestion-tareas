@@ -8,7 +8,19 @@ require('./models'); // registra los modelos y sus asociaciones antes de sincron
 
 const PORT = process.env.PORT || 3000;
 
+// Con un secreto débil o conocido, cualquiera podría firmar tokens válidos: mejor no arrancar
+function validarJwtSecret() {
+  if (process.env.NODE_ENV === 'test') return;
+  const secreto = process.env.JWT_SECRET || '';
+  if (secreto.length < 32 || secreto.startsWith('reemplazar')) {
+    throw new Error(
+      'JWT_SECRET falta, es el valor de ejemplo o tiene menos de 32 caracteres. Defínelo en .env (ver .env.example).'
+    );
+  }
+}
+
 async function iniciar() {
+  validarJwtSecret();
   crearCarpetaBD();
   await sequelize.authenticate(); // comprueba que se puede abrir la base de datos
   await sequelize.sync(); // crea las tablas que falten a partir de los modelos
